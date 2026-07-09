@@ -10,32 +10,42 @@ export class ConfigService {
     private configModel: Model<UserConfigDocument>,
   ) {}
 
-  // Récupère la config unique ou en crée une vide par défaut si la base est neuve
-  async getConfig(): Promise<UserConfig> {
-    let config = await this.configModel.findOne().exec();
+  // Récupère la config d'un mois précis ou clone la plus récente
+  async getConfig(year: number, month: number): Promise<UserConfig> {
+    let config = await this.configModel.findOne({ year, month }).exec();
+
+    // Si aucune config n'existe pour ce mois, on cherche la dernière en date pour copier les catégories
     if (!config) {
-      //si aucune config n'existe encore, on en crée une nouvelle avec des valeurs par défaut
-      config = new this.configModel({ salary: 0, categories: [] });
+      const lastConfig = await this.configModel
+        .findOne()
+        .sort({ year: -1, month: -1 })
+        .exec();
+
+      config = new this.configModel({
+        year,
+        month,
+        salary: lastConfig ? lastConfig.salary : 0,
+        categories: lastConfig ? lastConfig.categories : [],
+      });
       await config.save();
     }
+
     return config;
   }
 
-  // Met à jour le salaire et les catégories
+  // Met à jour ou crée la config pour un mois précis
   async updateConfig(
+    year: number,
+    month: number,
     salary: number,
     categories: { name: string; percentage: number }[],
   ): Promise<UserConfig> {
-    let config = await this.configModel.findOne().exec();
-
-    if (!config) {
-      //si aucune config n'existe encore, on en crée une nouvelle avec les valeurs fournies
-      config = new this.configModel({ salary, categories });
-    } else {
-      config.salary = salary; //on update le salaire
-      config.categories = categories; //on update les catégories
-    }
-
-    return config.save();
+    return this.configModel
+      .findOneAndUpdate(
+        { year, month },
+        { salary, categories },
+        { new: true, upsert: true }, // Crée le document s'il n'existe pas
+      )
+      .exec();
   }
 }
