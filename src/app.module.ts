@@ -1,19 +1,27 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { ConfigModule } from './config/config.module';
+import { ConfigModule as UserConfigModule } from './config/config.module';
 import { ExpensesModule } from './expenses/expenses.module';
 
 @Module({
   imports: [
-    ConfigModule,
+    // 1. Charge le fichier .env en premier globalement
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+
+    // 2. Connecte Mongoose de manière asynchrone en injectant ConfigService
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get<string>('MONGO_URL'),
+      }),
+    }),
+
+    UserConfigModule,
     ExpensesModule,
-    MongooseModule.forRoot(
-      'mongodb://romeo4172:Chr1sr0m2808*@ac-gmguhlf-shard-00-00.pofduaw.mongodb.net:27017,ac-gmguhlf-shard-00-01.pofduaw.mongodb.net:27017,ac-gmguhlf-shard-00-02.pofduaw.mongodb.net:27017/?ssl=true&replicaSet=atlas-4hdrje-shard-0&authSource=admin&appName=Cluster0',
-    ),
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
