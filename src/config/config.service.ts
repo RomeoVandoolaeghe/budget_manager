@@ -14,6 +14,7 @@ export class ConfigService {
   async getConfig(): Promise<UserConfig> {
     let config = await this.configModel.findOne().exec();
     if (!config) {
+      //si aucune config n'existe encore, on en crée une nouvelle avec des valeurs par défaut
       config = new this.configModel({ salary: 0, categories: [] });
       await config.save();
     }
@@ -28,10 +29,11 @@ export class ConfigService {
     let config = await this.configModel.findOne().exec();
 
     if (!config) {
+      //si aucune config n'existe encore, on en crée une nouvelle avec les valeurs fournies
       config = new this.configModel({ salary, categories });
     } else {
-      config.salary = salary;
-      config.categories = categories;
+      config.salary = salary; //on update le salaire
+      config.categories = categories; //on update les catégories
     }
 
     return config.save();

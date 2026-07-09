@@ -3,7 +3,7 @@ import { Document } from 'mongoose';
 
 export type ExpenseDocument = Expense & Document;
 
-@Schema({ timestamps: true })
+@Schema({ timestamps: true, id: true }) // Ajoute automatiquement createdAt et updatedAt, et génère un ID unique
 export class Expense {
   @Prop({ required: true })
   title: string; // Ex: "Courses Auchan", "Abonnement Netflix"
