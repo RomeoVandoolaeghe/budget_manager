@@ -10,7 +10,7 @@ import { ExpensesModule } from './expenses/expenses.module';
     ConfigModule,
     ExpensesModule,
     MongooseModule.forRoot(
-      'mongodb+srv://romeo4172:2Z4nTpmx18eKfTXS@cluster0.pofduaw.mongodb.net/budget_db?appName=Cluster0',
+      'mongodb://romeo4172:Chr1sr0m2808*@ac-gmguhlf-shard-00-00.pofduaw.mongodb.net:27017,ac-gmguhlf-shard-00-01.pofduaw.mongodb.net:27017,ac-gmguhlf-shard-00-02.pofduaw.mongodb.net:27017/?ssl=true&replicaSet=atlas-4hdrje-shard-0&authSource=admin&appName=Cluster0',
     ),
   ],
   controllers: [AppController],
