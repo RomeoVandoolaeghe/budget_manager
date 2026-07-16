@@ -14,20 +14,10 @@ export class ConfigService {
   async getConfig(year: number, month: number): Promise<UserConfig> {
     let config = await this.configModel.findOne({ year, month }).exec();
 
-    // Si aucune config n'existe pour ce mois, on cherche la dernière en date pour copier les catégories
+    // Si aucune config n'existe pour ce mois, erreur
     if (!config) {
-      const lastConfig = await this.configModel
-        .findOne()
-        .sort({ year: -1, month: -1 })
-        .exec();
-
-      config = new this.configModel({
-        year,
-        month,
-        salary: lastConfig ? lastConfig.salary : 0,
-        categories: lastConfig ? lastConfig.categories : [],
-      });
-      await config.save();
+      //erreur
+      throw new Error('No config found for the specified month');
     }
 
     return config;
@@ -38,13 +28,31 @@ export class ConfigService {
     year: number,
     month: number,
     salary: number,
-    categories: { name: string; percentage: number }[],
+    preset?: '50-30-20' | '70-20-10' | 'custom',
+    categories?: { name: string; percentage: number }[],
   ): Promise<UserConfig> {
+    let finalCategories = categories || [];
+
+    // Gestion des presets automatiques
+    if (preset === '50-30-20') {
+      finalCategories = [
+        { name: 'Charges fixes', percentage: 50 },
+        { name: 'Plaisir', percentage: 30 },
+        { name: 'Épargne', percentage: 20 },
+      ];
+    } else if (preset === '70-20-10') {
+      finalCategories = [
+        { name: 'Charges fixes', percentage: 70 },
+        { name: 'Plaisir', percentage: 20 },
+        { name: 'Épargne', percentage: 10 },
+      ];
+    }
+
     return this.configModel
       .findOneAndUpdate(
         { year, month },
-        { salary, categories },
-        { new: true, upsert: true }, // Crée le document s'il n'existe pas
+        { salary, categories: finalCategories },
+        { new: true, upsert: true },
       )
       .exec();
   }
