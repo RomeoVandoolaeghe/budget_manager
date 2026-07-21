@@ -6,10 +6,6 @@ export type ExpenseDocument = Expense & Document;
 
 @Schema({ timestamps: true })
 export class Expense {
-  @ApiProperty({ description: "L'ID unique", example: 0 })
-  @Prop({ type: Number })
-  _id: number;
-
   @ApiProperty({ description: 'Titre', example: 'Loyer' })
   @Prop({ required: true })
   title: string;

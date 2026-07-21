@@ -7,12 +7,12 @@ import { UserConfig, UserConfigDocument } from './schemas/config.schema';
 export class ConfigService {
   constructor(
     @InjectModel(UserConfig.name)
-    private configModel: Model<UserConfigDocument>,
+    private readonly configModel: Model<UserConfigDocument>,
   ) {}
 
-  // Récupère la config d'un mois précis ou clone la plus récente
+  // Récupère la config d'un mois précis
   async getConfig(year: number, month: number): Promise<UserConfig> {
-    let config = await this.configModel.findOne({ year, month }).exec();
+    const config = await this.configModel.findOne({ year, month }).exec();
 
     // Si aucune config n'existe pour ce mois, erreur
     if (!config) {
@@ -28,25 +28,18 @@ export class ConfigService {
     year: number,
     month: number,
     salary: number,
-    preset?: '50-30-20' | '70-20-10' | 'custom',
-    categories?: { name: string; percentage: number }[],
+    percentages: { plaisir: number; epargne: number },
   ): Promise<UserConfig> {
-    let finalCategories = categories || [];
+    const { plaisir, epargne } = percentages;
 
-    // Gestion des presets automatiques
-    if (preset === '50-30-20') {
-      finalCategories = [
-        { name: 'Charges fixes', percentage: 50 },
-        { name: 'Plaisir', percentage: 30 },
-        { name: 'Épargne', percentage: 20 },
-      ];
-    } else if (preset === '70-20-10') {
-      finalCategories = [
-        { name: 'Charges fixes', percentage: 70 },
-        { name: 'Plaisir', percentage: 20 },
-        { name: 'Épargne', percentage: 10 },
-      ];
+    if (plaisir + epargne != 100) {
+      throw new Error('The sum of percentages must be exactly 100');
     }
+
+    const finalCategories = [
+      { name: 'Plaisirs', percentage: plaisir },
+      { name: 'Épargne', percentage: epargne },
+    ];
 
     return this.configModel
       .findOneAndUpdate(

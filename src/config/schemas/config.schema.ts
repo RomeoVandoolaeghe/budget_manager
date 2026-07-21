@@ -25,7 +25,19 @@ export class UserConfig {
   @Prop({ required: true, default: 0 })
   salary: number;
 
-  @Prop({ type: [CategoryConfig], default: [] })
+  @Prop({
+    type: [CategoryConfig],
+    default: [
+      {
+        name: 'Plaisirs',
+        percentage: 0,
+      },
+      {
+        name: 'Épargne',
+        percentage: 0,
+      },
+    ],
+  })
   categories: CategoryConfig[];
 }
 

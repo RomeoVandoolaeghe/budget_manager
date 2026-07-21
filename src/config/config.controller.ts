@@ -19,25 +19,20 @@ export class ConfigController {
 
   @Put()
   async updateConfig(
-    @Query('year') year: string,
-    @Query('month') month: string,
+    @Query('year') year: number,
+    @Query('month') month: number,
     @Body()
     body: {
       salary: number;
-      preset?: '50-30-20' | '70-20-10' | 'custom';
-      categories?: { name: string; percentage: number }[];
+      percentages: { plaisir: number; epargne: number };
     },
   ) {
-    const currentYear = year ? Number(year) : new Date().getFullYear();
-    const currentMonth = month ? Number(month) : new Date().getMonth() + 1;
-
     // On passe bien tous les paramètres dans le bon ordre à notre service :
     return this.configService.updateConfig(
-      currentYear,
-      currentMonth,
+      year,
+      month,
       body.salary,
-      body.preset || 'custom', // 4ème argument : le preset (par défaut 'custom')
-      body.categories, // 5ème argument : ton tableau de catégories
+      body.percentages,
     );
   }
 }
