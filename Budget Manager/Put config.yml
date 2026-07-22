@@ -18,21 +18,11 @@ http:
     data: |-
       {
         "salary": 2500,
-        "preset": "custom",
-        "categories": [
-          {
-            "name": "Charges fixes",
-            "percentage": 50
-          },
-          {
-            "name": "Plaisir / Loisirs",
-            "percentage": 30
-          },
-          {
-            "name": "Épargne",
-            "percentage": 20
-          }
-        ]
+        "percentages":
+        {
+          "plaisir": 30,
+          "epargne": 70
+        }
       }
   auth: inherit
 

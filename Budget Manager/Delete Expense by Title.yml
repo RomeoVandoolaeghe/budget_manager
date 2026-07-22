@@ -1,0 +1,21 @@
+info:
+  name: Delete Expense by Title
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: http://localhost:3000/expenses
+  body:
+    type: json
+    data: |-
+      {
+        "title": "PQ"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

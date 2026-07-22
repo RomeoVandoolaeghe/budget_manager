@@ -1,0 +1,25 @@
+info:
+  name: Create expense
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:3000/expenses
+  body:
+    type: json
+    data: |-
+      {
+        "year": 2026,
+        "month": 7,
+        "title": "PQ",
+        "amount": 5,
+        "isFixed":true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

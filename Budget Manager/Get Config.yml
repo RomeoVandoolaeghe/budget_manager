@@ -1,5 +1,5 @@
 info:
-  name: Get test
+  name: Get Config
   type: http
   seq: 1
 

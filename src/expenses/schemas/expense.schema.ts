@@ -6,6 +6,14 @@ export type ExpenseDocument = Expense & Document;
 
 @Schema({ timestamps: true })
 export class Expense {
+  @ApiProperty({ description: 'Année', example: 2024 })
+  @Prop({ required: true })
+  year: number;
+
+  @ApiProperty({ description: 'Mois', example: 6 })
+  @Prop({ required: true })
+  month: number;
+
   @ApiProperty({ description: 'Titre', example: 'Loyer' })
   @Prop({ required: true })
   title: string;
@@ -14,9 +22,9 @@ export class Expense {
   @Prop({ required: true })
   amount: number;
 
-  @ApiProperty({ description: 'Catégorie', example: 'Charges fixes' })
+  @ApiProperty({ description: 'Catégorie', example: 'Plaisirs' })
   @Prop({ required: true })
-  category: string; // "Charges fixes", "Épargne", ou "Plaisir"
+  Category: string;
 
   @ApiProperty({ description: 'Est-ce une charge fixe ?', example: true })
   @Prop({ required: true, default: false })

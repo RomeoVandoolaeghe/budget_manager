@@ -11,14 +11,21 @@ export class ExpensesService {
   ) {}
 
   async createExpense(
+    year: number,
+    month: number,
     title: string,
     amount: number,
-    category: string,
+    isFixed: boolean,
   ): Promise<Expense> {
+    const Category = isFixed ? 'Charges fixes' : 'Plaisirs';
+
     const newExpense = new this.expenseModel({
+      year,
+      month,
       title,
       amount,
-      category,
+      isFixed,
+      Category,
       date: new Date(),
     });
     return newExpense.save();
@@ -28,18 +35,12 @@ export class ExpensesService {
     return this.expenseModel.find().exec();
   }
 
-  async getExpenseById(id: string): Promise<Expense> {
-    const expense = await this.expenseModel.findById(id).exec();
-    if (!expense) {
-      throw new Error(`Expense with id ${id} not found`);
-    }
-    return expense;
-  }
-
-  async deleteExpenseById(id: string): Promise<Expense> {
-    const deletedExpense = await this.expenseModel.findByIdAndDelete(id).exec();
+  async deleteExpenseByTitle(title: string): Promise<Expense> {
+    const deletedExpense = await this.expenseModel
+      .findOneAndDelete({ title })
+      .exec();
     if (!deletedExpense) {
-      throw new Error(`Expense with id ${id} not found`);
+      throw new Error(`Expense with title ${title} not found`);
     }
     return deletedExpense;
   }

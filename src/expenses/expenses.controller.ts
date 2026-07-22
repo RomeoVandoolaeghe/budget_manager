@@ -8,12 +8,21 @@ export class ExpensesController {
 
   @Post()
   async createExpense(
-    @Body() body: { title: string; amount: number; category: string },
+    @Body()
+    body: {
+      year: number;
+      month: number;
+      title: string;
+      amount: number;
+      isFixed: boolean;
+    },
   ) {
     return this.expensesService.createExpense(
+      body.year,
+      body.month,
       body.title,
       body.amount,
-      body.category,
+      body.isFixed,
     );
   }
 
@@ -22,13 +31,8 @@ export class ExpensesController {
     return this.expensesService.getAllExpenses();
   }
 
-  @Get(':id')
-  async getExpenseById(@Param('id') id: string) {
-    return this.expensesService.getExpenseById(id);
-  }
-
-  @Delete(':id')
-  async deleteExpenseById(@Param('id') id: string) {
-    return this.expensesService.deleteExpenseById(id);
+  @Delete()
+  async deleteExpenseById(@Body('title') title: string) {
+    return this.expensesService.deleteExpenseByTitle(title);
   }
 }
