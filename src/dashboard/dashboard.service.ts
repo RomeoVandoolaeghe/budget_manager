@@ -1,23 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Dashboard, DashboardDocument } from './schemas/dashboard.schema';
+import { ConfigService } from '../config/config.service';
+import { Expense, ExpenseDocument } from '../expenses/schemas/expense.schema';
 
 @Injectable()
 export class DashboardService {
-    constructor(
-        @InjectModel(Dashboard.name) private dashboardModel: Model<DashboardDocument>,
-    ) {}
+  constructor(
+    private readonly configService: ConfigService,
+    @InjectModel(Expense.name)
+    private readonly expenseModel: Model<ExpenseDocument>,
+  ) {}
 
-  async getDashboardData() {
-     // Replace with actual logic to calculate total fixed charges
-    const totalPlaisirs = 0;
-    const totalEpargne = 0; // Replace with actual logic to calculate total savings
+  async getMonthlyDashboard(year: number, month: number) {
+    
 
-    return {
-      totalChargesFixes,
-      totalPlaisirs,
-      totalEpargne,
-    };
   }
 }
