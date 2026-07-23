@@ -12,8 +12,5 @@ export class DashboardService {
     private readonly expenseModel: Model<ExpenseDocument>,
   ) {}
 
-  async getMonthlyDashboard(year: number, month: number) {
-    
-
-  }
+  async getMonthlyDashboard(year: number, month: number) {}
 }

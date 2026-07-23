@@ -28,16 +28,12 @@ export class ConfigService {
     year: number,
     month: number,
     salary: number,
-    percentages: { plaisir: number; epargne: number },
+    percentages: { epargne: number },
   ): Promise<UserConfig> {
-    const { plaisir, epargne } = percentages;
-
-    if (plaisir + epargne != 100) {
-      throw new Error('The sum of percentages must be exactly 100');
-    }
+    const { epargne } = percentages;
 
     const finalCategories = [
-      { name: 'Plaisirs', percentage: plaisir },
+      { name: 'Plaisirs', percentage: 100 - epargne },
       { name: 'Épargne', percentage: epargne },
     ];
 

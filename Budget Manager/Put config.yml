@@ -20,7 +20,6 @@ http:
         "salary": 2500,
         "percentages":
         {
-          "plaisir": 30,
           "epargne": 70
         }
       }

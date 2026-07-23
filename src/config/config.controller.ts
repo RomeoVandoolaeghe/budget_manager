@@ -24,7 +24,7 @@ export class ConfigController {
     @Body()
     body: {
       salary: number;
-      percentages: { plaisir: number; epargne: number };
+      percentages: { epargne: number };
     },
   ) {
     // On passe bien tous les paramètres dans le bon ordre à notre service :

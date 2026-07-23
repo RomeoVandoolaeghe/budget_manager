@@ -29,12 +29,7 @@ export class UserConfig {
     type: [CategoryConfig],
     default: [
       {
-        name: 'Plaisirs',
-        percentage: 0,
-      },
-      {
         name: 'Épargne',
-        percentage: 0,
       },
     ],
   })
