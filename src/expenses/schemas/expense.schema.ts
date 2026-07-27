@@ -6,6 +6,13 @@ export type ExpenseDocument = Expense & Document;
 
 @Schema({ timestamps: true })
 export class Expense {
+  @ApiProperty({
+    description: 'Identifiant unique de la dépense',
+    example: '64b8f1e2c9a1f2b3d4e5f6g7',
+  })
+  @Prop({ required: true, unique: true })
+  id: string;
+
   @ApiProperty({ description: 'Année', example: 2024 })
   @Prop({ required: true })
   year: number;

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Expense, ExpenseDocument } from './schemas/expense.schema';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class ExpensesService {
@@ -20,6 +21,7 @@ export class ExpensesService {
     const Category = isFixed ? 'Charges fixes' : 'Plaisirs';
 
     const newExpense = new this.expenseModel({
+      id: randomUUID(),
       year,
       month,
       title,
@@ -29,6 +31,14 @@ export class ExpensesService {
       date: new Date(),
     });
     return newExpense.save();
+  }
+
+  async getExpenseById(id: string): Promise<Expense> {
+    const expense = await this.expenseModel.findOne({ id }).exec();
+    if (!expense) {
+      throw new Error(`Expense with id ${id} not found`);
+    }
+    return expense;
   }
 
   async getAllExpenses(): Promise<Expense[]> {

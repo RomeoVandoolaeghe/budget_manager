@@ -1,6 +1,6 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Query } from '@nestjs/common';
 import { ExpensesService } from './expenses.service';
-import { Get, Post, Body, Param, Delete } from '@nestjs/common';
+import { Get, Post, Body, Delete } from '@nestjs/common';
 
 @Controller('expenses')
 export class ExpensesController {
@@ -27,12 +27,17 @@ export class ExpensesController {
   }
 
   @Get()
+  async getExpenseById(@Query('id') id: string) {
+    return this.expensesService.getExpenseById(id);
+  }
+
+  @Get('all')
   async getAllExpenses() {
     return this.expensesService.getAllExpenses();
   }
 
   @Delete()
-  async deleteExpenseById(@Body('title') title: string) {
+  async deleteExpenseByTitle(@Body('title') title: string) {
     return this.expensesService.deleteExpenseByTitle(title);
   }
 }
