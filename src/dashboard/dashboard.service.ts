@@ -12,5 +12,14 @@ export class DashboardService {
     private readonly expenseModel: Model<ExpenseDocument>,
   ) {}
 
-  async getMonthlyDashboard(year: number, month: number) {}
+  async getMonthlyDashboard(year: number, month: number) {
+    const userConfig = await this.configService.getConfig(year, month);
+    if (!userConfig) {
+      throw new Error(`No configuration found for ${month}/${year}`);
+    }
+
+    console.log('User Config:', userConfig);
+
+    return userConfig;
+  }
 }
