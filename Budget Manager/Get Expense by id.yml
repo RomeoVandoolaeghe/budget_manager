@@ -5,7 +5,11 @@ info:
 
 http:
   method: GET
-  url: http://localhost:3000/expenses
+  url: http://localhost:3000/expenses?id=ec89485a-f242-49b0-a88e-6b6313b0f762
+  params:
+    - name: id
+      value: ec89485a-f242-49b0-a88e-6b6313b0f762
+      type: query
   auth: inherit
 
 settings:

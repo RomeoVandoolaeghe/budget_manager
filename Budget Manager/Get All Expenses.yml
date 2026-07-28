@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:3000/expenses
+  url: http://localhost:3000/expenses/all
   auth: inherit
 
 settings:
