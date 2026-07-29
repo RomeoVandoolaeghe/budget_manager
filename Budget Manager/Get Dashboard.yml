@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:3000/config?year=2026&month=7
+  url: http://localhost:3000/dashboard?year=2026&month=7
   params:
     - name: year
       value: "2026"

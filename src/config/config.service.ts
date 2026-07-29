@@ -32,10 +32,7 @@ export class ConfigService {
   ): Promise<UserConfig> {
     const { epargne } = percentages;
 
-    const finalCategories = [
-      { name: 'Plaisirs', percentage: 100 - epargne },
-      { name: 'Épargne', percentage: epargne },
-    ];
+    const finalCategories = [{ name: 'Epargne', percentage: epargne }];
 
     return this.configModel
       .findOneAndUpdate(

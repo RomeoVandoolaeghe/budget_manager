@@ -5,7 +5,14 @@ info:
 
 http:
   method: GET
-  url: http://localhost:3000
+  url: http://localhost:3000/config?year=2026&month=7
+  params:
+    - name: year
+      value: "2026"
+      type: query
+    - name: month
+      value: "7"
+      type: query
   auth: inherit
 
 settings:

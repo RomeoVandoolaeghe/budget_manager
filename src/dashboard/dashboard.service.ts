@@ -18,8 +18,55 @@ export class DashboardService {
       throw new Error(`No configuration found for ${month}/${year}`);
     }
 
-    console.log('User Config:', userConfig);
+    console.log('Configuration utilisateur :', userConfig);
 
-    return userConfig;
+    const GetCharges = await this.expenseModel.find({
+      isFixed: true,
+    });
+
+    const GetPlaisirs = await this.expenseModel.find({
+      year,
+      month,
+      isFixed: false,
+    });
+
+    // Récupérer la somme des charges fixes
+    const totalChargesFixes = GetCharges.reduce(
+      (acc, expense) => acc + expense.amount,
+      0,
+    );
+
+    // Récupérer le salaire
+    const salary = userConfig.salary;
+
+    // Récupérer le pourcentage d'épargne
+    const epargneCat = userConfig.categories.find(
+      (cat) => cat.name.toLowerCase() === 'epargne',
+    );
+
+    const epargnePercentage = epargneCat ? epargneCat.percentage : 0;
+
+    // Récupérer la somme des plaisirs dépensés
+    const totalPlaisirsDepenses = GetPlaisirs.reduce(
+      (acc, expense) => acc + expense.amount,
+      0,
+    );
+
+    // Calculer le total de l'épargne
+    const totalEpargne =
+      (salary - totalChargesFixes) * (epargnePercentage / 100);
+
+    // Calculer le reste pour les plaisirs
+    const restePlaisir =
+      salary - totalChargesFixes - totalEpargne - totalPlaisirsDepenses;
+
+    return {
+      totalChargesFixes,
+      salary,
+      restePlaisir,
+      totalPlaisirsDepenses,
+      epargnePercentage,
+      totalEpargne,
+    };
   }
 }

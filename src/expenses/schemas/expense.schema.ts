@@ -13,13 +13,12 @@ export class Expense {
   @Prop({ required: true, unique: true })
   id: string;
 
-  @ApiProperty({ description: 'Année', example: 2024 })
-  @Prop({ required: true })
-  year: number;
+  // Optionnel : utile pour filtrer les dépenses ponctuelles (Plaisir)
+  @Prop({ required: false })
+  year?: number;
 
-  @ApiProperty({ description: 'Mois', example: 6 })
-  @Prop({ required: true })
-  month: number;
+  @Prop({ required: false })
+  month?: number;
 
   @ApiProperty({ description: 'Titre', example: 'Loyer' })
   @Prop({ required: true })
