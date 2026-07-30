@@ -4,6 +4,11 @@ import { Document } from 'mongoose';
 
 export type ExpenseDocument = Expense & Document;
 
+export enum ExpenseType {
+  FIXED = 'FIXED',
+  VARIABLE = 'VARIABLE',
+}
+
 @Schema({ timestamps: true })
 export class Expense {
   @ApiProperty({
@@ -28,13 +33,17 @@ export class Expense {
   @Prop({ required: true })
   amount: number;
 
+  @ApiProperty({ description: 'Type de dépense', example: 'FIXED' })
+  @Prop({
+    required: true,
+    enum: ExpenseType,
+    default: ExpenseType.VARIABLE,
+  })
+  type: ExpenseType;
+
   @ApiProperty({ description: 'Catégorie', example: 'Plaisirs' })
   @Prop({ required: true })
   Category: string;
-
-  @ApiProperty({ description: 'Est-ce une charge fixe ?', example: true })
-  @Prop({ required: true, default: false })
-  isFixed: boolean; // true pour une charge fixe, false pour une dépense ponctuelle
 
   @ApiProperty({ description: 'Date de la dépense' })
   @Prop({ required: true, default: Date.now })

@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Expense, ExpenseDocument } from './schemas/expense.schema';
+import {
+  Expense,
+  ExpenseDocument,
+  ExpenseType,
+} from './schemas/expense.schema';
 import { randomUUID } from 'crypto';
 
 @Injectable()
@@ -16,9 +20,9 @@ export class ExpensesService {
     month: number,
     title: string,
     amount: number,
-    isFixed: boolean,
+    type: ExpenseType,
   ): Promise<Expense> {
-    const Category = isFixed ? 'Charges fixes' : 'Plaisirs';
+    const Category = type === ExpenseType.FIXED ? 'Charges fixes' : 'Plaisirs';
 
     const newExpense = new this.expenseModel({
       id: randomUUID(),
@@ -26,7 +30,7 @@ export class ExpensesService {
       month,
       title,
       amount,
-      isFixed,
+      type,
       Category,
       date: new Date(),
     });
