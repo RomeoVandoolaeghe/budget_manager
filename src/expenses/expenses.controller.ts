@@ -1,6 +1,7 @@
 import { Controller, Query } from '@nestjs/common';
 import { ExpensesService } from './expenses.service';
 import { Get, Post, Body, Delete } from '@nestjs/common';
+import { ExpenseType } from './schemas/expense.schema';
 
 @Controller('expenses')
 export class ExpensesController {
@@ -14,7 +15,7 @@ export class ExpensesController {
       month: number;
       title: string;
       amount: number;
-      isFixed: boolean;
+      type: ExpenseType;
     },
   ) {
     return this.expensesService.createExpense(
@@ -22,7 +23,7 @@ export class ExpensesController {
       body.month,
       body.title,
       body.amount,
-      body.isFixed,
+      body.type,
     );
   }
 

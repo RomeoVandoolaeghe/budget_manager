@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ConfigService } from '../config/config.service';
 import { Expense, ExpenseDocument } from '../expenses/schemas/expense.schema';
+import { ExpenseType } from '../expenses/schemas/expense.schema';
 
 @Injectable()
 export class DashboardService {
@@ -19,13 +20,13 @@ export class DashboardService {
     }
 
     const GetCharges = await this.expenseModel.find({
-      isFixed: true,
+      type: ExpenseType.FIXED,
     });
 
     const GetPlaisirs = await this.expenseModel.find({
       year,
       month,
-      isFixed: false,
+      type: ExpenseType.VARIABLE,
     });
 
     // Récupérer la somme des charges fixes
