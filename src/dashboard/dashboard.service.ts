@@ -18,8 +18,6 @@ export class DashboardService {
       throw new Error(`No configuration found for ${month}/${year}`);
     }
 
-    console.log('Configuration utilisateur :', userConfig);
-
     const GetCharges = await this.expenseModel.find({
       isFixed: true,
     });
