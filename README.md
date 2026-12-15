@@ -1,98 +1,329 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Budget Manager – API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST de gestion de budget personnel mensuel, construite avec **NestJS 11** et **MongoDB** (Mongoose).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Elle permet de :
 
-## Description
+- définir, pour chaque mois, un **salaire** et un **pourcentage d'épargne** ;
+- enregistrer des **dépenses**, soit des **charges fixes** (loyer, abonnements…), soit des **plaisirs** (dépenses variables) ;
+- calculer un **tableau de bord mensuel** : total des charges fixes, montant à épargner, total des plaisirs dépensés et reste disponible pour les plaisirs.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Sommaire
 
-```bash
-$ npm install
-```
+- [Démarrage](#démarrage)
+- [Architecture](#architecture)
+- [Modèles de données](#modèles-de-données)
+- [Routes](#routes)
+- [Logique de calcul du tableau de bord](#logique-de-calcul-du-tableau-de-bord)
+- [Gestion des erreurs](#gestion-des-erreurs)
+- [Limites connues](#limites-connues)
+- [Tests manuels (Bruno)](#tests-manuels-bruno)
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ npm run start
+## Démarrage
 
-# watch mode
-$ npm run start:dev
+### Prérequis
 
-# production mode
-$ npm run start:prod
-```
+- Node.js et npm
+- Une base MongoDB accessible
 
-## Run tests
+### Variables d'environnement
+
+Créer un fichier `.env` à la racine du projet :
+
+| Variable    | Obligatoire | Description                          | Défaut |
+|-------------|-------------|--------------------------------------|--------|
+| `MONGO_URL` | oui         | URI de connexion MongoDB             | –      |
+| `PORT`      | non         | Port d'écoute du serveur HTTP        | `3000` |
+
+### Commandes
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install          # installation des dépendances
+npm run start:dev    # lancement en mode développement (watch)
+npm run start:prod   # lancement de la version compilée (dist/)
+npm run build        # compilation
+npm run test         # tests unitaires
+npm run test:e2e     # tests end-to-end
+npm run lint         # lint + correction automatique
 ```
 
-## Deployment
+### Swagger
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Une documentation Swagger générée automatiquement est exposée sur **`http://localhost:3000/api`**.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### CORS
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+Le CORS est activé pour toutes les origines (`app.enableCors()`), afin de permettre l'appel depuis le front (`budget_manager_front`).
+
+---
+
+## Architecture
+
+```
+src/
+├── main.ts                     # Bootstrap : CORS, Swagger, écoute du port
+├── app.module.ts               # Module racine : .env, connexion MongoDB
+├── app.controller.ts           # Route de base GET /
+├── config/                     # Configuration mensuelle (salaire, % épargne)
+│   ├── config.controller.ts
+│   ├── config.service.ts
+│   └── schemas/config.schema.ts
+├── expenses/                   # Dépenses (charges fixes / plaisirs)
+│   ├── expenses.controller.ts
+│   ├── expenses.service.ts
+│   └── schemas/expense.schema.ts
+└── dashboard/                  # Calcul du tableau de bord mensuel
+    ├── dashboard.controller.ts
+    └── dashboard.service.ts
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+L'API n'utilise **aucun préfixe global** : les routes sont servies directement à la racine (`/config`, `/expenses`, `/dashboard`).
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## Modèles de données
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### `UserConfig` (collection `userconfigs`)
 
-## Support
+Configuration budgétaire d'un mois donné. Un index unique sur `(year, month)` garantit **une seule configuration par mois**.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+| Champ        | Type                | Contraintes                  | Description                         |
+|--------------|---------------------|------------------------------|-------------------------------------|
+| `year`       | number              | requis                       | Année (ex. `2026`)                  |
+| `month`      | number              | requis, entre 1 et 12        | Mois (ex. `7` pour juillet)         |
+| `salary`     | number              | requis, défaut `0`           | Salaire du mois                     |
+| `categories` | `CategoryConfig[]`  | –                            | Répartition en pourcentages         |
+| `createdAt` / `updatedAt` | Date   | automatique (timestamps)     |                                     |
 
-## Stay in touch
+`CategoryConfig` :
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Champ        | Type   | Contraintes          |
+|--------------|--------|----------------------|
+| `name`       | string | requis               |
+| `percentage` | number | requis, entre 0 et 100 |
 
-## License
+> Actuellement, la seule catégorie gérée est `Epargne`.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### `Expense` (collection `expenses`)
+
+| Champ      | Type                        | Contraintes                         | Description                                           |
+|------------|-----------------------------|-------------------------------------|-------------------------------------------------------|
+| `id`       | string (UUID)               | requis, unique, généré par l'API    | Identifiant fonctionnel de la dépense                 |
+| `year`     | number                      | optionnel                           | Année de la dépense                                   |
+| `month`    | number                      | optionnel                           | Mois de la dépense                                    |
+| `title`    | string                      | requis                              | Libellé (ex. `Loyer`)                                 |
+| `amount`   | number                      | requis                              | Montant                                               |
+| `type`     | `FIXED` \| `VARIABLE`       | requis, défaut `VARIABLE`           | `FIXED` = charge fixe, `VARIABLE` = plaisir           |
+| `Category` | string                      | requis, déduit du `type` par l'API  | `Charges fixes` (FIXED) ou `Plaisirs` (VARIABLE)      |
+| `date`     | Date                        | requis, défaut = date de création   | Date d'enregistrement                                 |
+| `_id`, `createdAt`, `updatedAt` | – | automatiques (Mongo / timestamps)   |                                                       |
+
+---
+
+## Routes
+
+| Méthode  | Route            | Description                                    |
+|----------|------------------|------------------------------------------------|
+| `GET`    | `/`              | Vérification que l'API répond                  |
+| `GET`    | `/config`        | Récupère la configuration d'un mois            |
+| `PUT`    | `/config`        | Crée ou met à jour la configuration d'un mois  |
+| `POST`   | `/expenses`      | Crée une dépense                               |
+| `GET`    | `/expenses`      | Récupère une dépense par son `id`              |
+| `GET`    | `/expenses/all`  | Liste toutes les dépenses                      |
+| `DELETE` | `/expenses`      | Supprime une dépense par son titre             |
+| `GET`    | `/dashboard`     | Calcule le tableau de bord d'un mois           |
+
+### `GET /`
+
+Renvoie la chaîne `Hello World!`. Sert uniquement à vérifier que le serveur tourne.
+
+---
+
+### Configuration mensuelle
+
+#### `GET /config?year={year}&month={month}`
+
+Récupère la configuration (salaire + pourcentage d'épargne) du mois demandé.
+
+| Paramètre (query) | Type   | Obligatoire |
+|-------------------|--------|-------------|
+| `year`            | number | oui         |
+| `month`           | number | oui         |
+
+**Exemple** : `GET /config?year=2026&month=12`
+
+**Réponse 200**
+
+```json
+{
+  "_id": "…",
+  "year": 2026,
+  "month": 12,
+  "salary": 2500,
+  "categories": [{ "name": "Epargne", "percentage": 20 }],
+  "createdAt": "…",
+  "updatedAt": "…"
+}
+```
+
+**Erreurs** : `year` ou `month` manquant, ou aucune configuration pour ce mois → erreur 500 (voir [Gestion des erreurs](#gestion-des-erreurs)).
+
+#### `PUT /config?year={year}&month={month}`
+
+Crée la configuration du mois si elle n'existe pas, sinon la met à jour (*upsert*). Renvoie la configuration après modification.
+
+| Paramètre (query) | Type   | Obligatoire |
+|-------------------|--------|-------------|
+| `year`            | number | oui         |
+| `month`           | number | oui         |
+
+**Body**
+
+```json
+{
+  "salary": 2500,
+  "percentages": { "epargne": 20 }
+}
+```
+
+La liste `categories` est entièrement remplacée par `[{ "name": "Epargne", "percentage": <epargne> }]`.
+
+---
+
+### Dépenses
+
+#### `POST /expenses`
+
+Crée une dépense. L'API génère automatiquement :
+
+- `id` : un UUID ;
+- `Category` : `Charges fixes` si `type = FIXED`, sinon `Plaisirs` ;
+- `date` : la date du jour.
+
+**Body**
+
+```json
+{
+  "year": 2026,
+  "month": 12,
+  "title": "Loyer",
+  "amount": 800,
+  "type": "FIXED"
+}
+```
+
+| Champ    | Type                  | Obligatoire | Remarque                                                    |
+|----------|-----------------------|-------------|-------------------------------------------------------------|
+| `year`   | number                | non         | Nécessaire pour qu'un plaisir compte dans le tableau de bord |
+| `month`  | number                | non         | Idem                                                        |
+| `title`  | string                | oui         |                                                             |
+| `amount` | number                | oui         |                                                             |
+| `type`   | `FIXED` \| `VARIABLE` | oui         |                                                             |
+
+**Réponse 201** : la dépense créée.
+
+#### `GET /expenses?id={id}`
+
+Récupère une dépense par son identifiant fonctionnel `id` (UUID généré à la création, et **non** le `_id` MongoDB).
+
+**Erreur** : aucune dépense avec cet `id` → erreur 500.
+
+#### `GET /expenses/all`
+
+Renvoie la liste de toutes les dépenses, tous mois et tous types confondus. Aucun filtre ni pagination.
+
+#### `DELETE /expenses`
+
+Supprime **la première** dépense trouvée portant le titre donné, puis renvoie la dépense supprimée.
+
+**Body**
+
+```json
+{ "title": "Loyer" }
+```
+
+**Erreur** : aucune dépense avec ce titre → erreur 500.
+
+---
+
+### Tableau de bord
+
+#### `GET /dashboard?year={year}&month={month}`
+
+Calcule la synthèse budgétaire du mois. `year` et `month` sont convertis en entiers (`ParseIntPipe`) : une valeur non numérique renvoie une **400**.
+
+**Exemple** : `GET /dashboard?year=2026&month=12`
+
+**Réponse 200**
+
+```json
+{
+  "totalChargesFixes": 1200,
+  "salary": 2500,
+  "restePlaisir": 780,
+  "totalPlaisirsDepenses": 260,
+  "epargnePercentage": 20,
+  "totalEpargne": 260
+}
+```
+
+**Erreur** : aucune configuration pour ce mois → erreur 500.
+
+---
+
+## Logique de calcul du tableau de bord
+
+1. Charger la configuration du mois (`salary`, pourcentage `Epargne`).
+2. **Charges fixes** : somme de **toutes** les dépenses `FIXED`, **quel que soit leur mois**. Une charge fixe est donc considérée comme récurrente et s'applique à chaque mois.
+3. **Plaisirs dépensés** : somme des dépenses `VARIABLE` du mois et de l'année demandés.
+4. Calculs :
+
+```
+totalEpargne  = (salary − totalChargesFixes) × epargnePercentage / 100
+restePlaisir  = salary − totalChargesFixes − totalEpargne − totalPlaisirsDepenses
+```
+
+L'épargne est donc calculée sur le **reste après charges fixes**, et non sur le salaire brut.
+
+---
+
+## Gestion des erreurs
+
+Les services lèvent des `Error` JavaScript classiques et non des exceptions HTTP NestJS (`NotFoundException`, `BadRequestException`…). Toute erreur métier (ressource introuvable, paramètre manquant) est donc renvoyée au client sous la forme :
+
+```json
+{ "statusCode": 500, "message": "Internal server error" }
+```
+
+Le message détaillé n'apparaît que dans les logs serveur.
+
+Seule exception : `GET /dashboard` renvoie une vraie **400** si `year` ou `month` n'est pas numérique.
+
+---
+
+## Limites connues
+
+- **Codes HTTP** : les erreurs métier renvoient 500 au lieu de 400 ou 404 (voir ci-dessus).
+- **Pas de validation des body** : aucun DTO ni `ValidationPipe`. Les contrôles reposent uniquement sur les contraintes du schéma Mongoose.
+- **Typage des query sur `/config`** : `year` et `month` ne passent pas par `ParseIntPipe` et arrivent sous forme de chaîne.
+- **Suppression par titre** : `DELETE /expenses` supprime par `title`, qui n'est pas unique, et lit ce titre dans le body d'une requête DELETE, que certains clients ou proxys ignorent. Une suppression par `id` (`DELETE /expenses/:id`) serait plus fiable.
+- **Pas de mise à jour de dépense** : aucune route `PUT` ou `PATCH` sur `/expenses`.
+- **Pas de filtre sur la liste** : `GET /expenses/all` ne permet pas de filtrer par mois ni par type.
+- **Charges fixes globales** : une charge fixe ne peut pas être limitée à une période ; elle s'applique à tous les mois.
+- **Une seule catégorie** : seule l'épargne est configurable en pourcentage.
+- **Pas d'authentification** : l'API est mono-utilisateur et ouverte.
+- **Swagger partiel** : seul le schéma `Expense` est annoté (`@ApiProperty`) ; les body et query ne sont pas décrits dans Swagger.
+
+---
+
+## Tests manuels (Bruno)
+
+Une collection [Bruno](https://www.usebruno.com/) est disponible dans le dossier `Budget Manager/`, avec une requête par route :
+
+- `Get Config.yml`, `Put config.yml`
+- `Create expense.yml`, `Get Expense by id.yml`, `Get All Expenses.yml`, `Delete Expense by Title.yml`
+- `Get Dashboard.yml`
