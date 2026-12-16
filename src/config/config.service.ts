@@ -42,4 +42,12 @@ export class ConfigService {
       )
       .exec();
   }
+
+  async deleteConfig(year: number, month: number): Promise<UserConfig> {
+    const deletedConfig = await this.configModel.findOneAndDelete({ year, month }).exec();
+    if (!deletedConfig) {
+      throw new Error('No config found for the specified month to delete');
+    }
+    return deletedConfig;
+  }
 }

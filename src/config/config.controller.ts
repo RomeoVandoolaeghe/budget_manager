@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Put, Query } from '@nestjs/common';
 import { ConfigService } from './config.service';
 
 @Controller('config')
@@ -34,5 +34,10 @@ export class ConfigController {
       body.salary,
       body.percentages,
     );
+  }
+
+  @Delete()
+  async deleteConfig(@Query('year') year: number, @Query('month') month: number) {
+    return this.configService.deleteConfig(year, month);
   }
 }

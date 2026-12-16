@@ -12,9 +12,8 @@ class CategoryConfig {
 
 export type UserConfigDocument = UserConfig & Document;
 
-@Schema({ timestamps: true })
-// Cet index empêche d'avoir deux configurations pour le même mois/année
-@Schema({ collection: 'userconfigs' })
+// Un seul @Schema : s'il y en a deux, seul le plus bas est pris en compte
+@Schema({ collection: 'userconfigs', timestamps: true })
 export class UserConfig {
   @Prop({ required: true })
   year: number; // Ex: 2026
