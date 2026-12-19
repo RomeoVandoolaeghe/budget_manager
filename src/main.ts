@@ -8,11 +8,11 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'https://budget-manager-front.onrender.com',
-      'http://localhost:5500',
+      'http://127.0.0.1:5500',
     ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
-
+  
   // Configuration de Swagger
   const config = new DocumentBuilder()
     .setTitle('API Gestion de Budget')
