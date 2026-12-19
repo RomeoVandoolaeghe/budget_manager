@@ -18,6 +18,6 @@ async function bootstrap() {
   // On expose l'interface Swagger sur l'URL /api
   SwaggerModule.setup('api', app, document);
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT || 3000, '0.0.0.0');
 }
 bootstrap();
